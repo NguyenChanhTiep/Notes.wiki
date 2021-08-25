@@ -27,6 +27,12 @@ In XCTest
 * setUp() is called right before each test method is run.
 * tearDown() is called right after each test method is finishes.
 
-# TDD Test Expression XCTAssert
+# TDD Test Expressions
+### Test Expressions in XCTest
+* Equality
+* Truthiness
+* Nullability
+* Comparison
+* Erroring
 # TDD Test Expectitions
 # Dependency Injection & Mock
