@@ -7,7 +7,9 @@
 ![Screen Shot 2021-08-23 at 9 35 15 PM](https://user-images.githubusercontent.com/34368022/130465972-14c626d7-81fc-4ca1-a67a-014fc1aff0c6.png)
 
 ### Test name:
-**test{NameMethod}_{expectedOutComeOrResult}**
+`test{NameMethod}_{expectedOutComeOrResult}`
+
+`test{SUT}_when{Action}_{expectedOutComeOrResult}`
 
 * test: XCTest required all test methods begin with **test** to be run
 * NameMethod: name of method being tested
