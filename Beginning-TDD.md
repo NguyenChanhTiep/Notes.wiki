@@ -37,7 +37,6 @@ In XCTest
 # TDD Test Expectitions
 An expected outcome in an asynchronous test. 
 XCTest expectations have two parts:
-- expectation
-- waiter
-- An expectation is an object that you can later fulfill.
+- expectation: An expectation is an object that you can later `fulfill`.
+- wait: The `wait` method of XCTestCase tells the test execution to wait until the expectation is fulfilled or a specified amount of time passes.
 # Dependency Injection & Mock
