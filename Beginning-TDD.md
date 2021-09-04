@@ -29,10 +29,10 @@ In XCTest
 
 # TDD Test Expressions
 ### Test Expressions in XCTest
-* Equality
-* Truthiness
-* Nullability
-* Comparison
-* Erroring
+* Equality: XCTAssertEqual, XCTAssertNotEqual
+* Truthiness: XCTAssertTrue, XCTAssertFalse
+* Nullability: XCTAssertNil, XCTAssertNotNil
+* Comparison: XCTAssertLessThan, XCTAssertGreaterThan, XCTAssertLessThanOrEqual, XCTAssertGreaterThanOrEqual
+* Erroring: XCTAssertThrowsError, XCTAssertNoThrow
 # TDD Test Expectitions
 # Dependency Injection & Mock
