@@ -35,4 +35,9 @@ In XCTest
 * Comparison: XCTAssertLessThan, XCTAssertGreaterThan, XCTAssertLessThanOrEqual, XCTAssertGreaterThanOrEqual
 * Erroring: XCTAssertThrowsError, XCTAssertNoThrow
 # TDD Test Expectitions
+An expected outcome in an asynchronous test. 
+XCTest expectations have two parts:
+- expectation
+- waiter
+- An expectation is an object that you can later fulfill.
 # Dependency Injection & Mock
