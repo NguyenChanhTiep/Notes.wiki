@@ -42,6 +42,8 @@ XCTest expectations have two parts:
 
 - Expectation methods:
 - `expectation(description: String)` initialized a expectation
+- `expectation(forNotification: NSNotification.Name, object: Any?, handler: XCTNSNotificationExpectation.Handler?)`
 - `fulfill` notify when reached expected
-- `expectation(forNotification: NSNotification.Name, object: Any?, handler: XCTNSNotificationExpectation.Handler?)
+- `expectedFulfillmentCount` fulfill must called with expected count.
+- `isInverted`. if isInverted = true, fulfill count equal expectedFulfillmentCount => fail
 # Dependency Injection & Mock
