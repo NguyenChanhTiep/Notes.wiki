@@ -1,6 +1,5 @@
 # I. [What is Test-Driven Development](What-is-TDD-(Test-Driven-Development)%3F)
  - What is TDD? (Phát triển hướng kiểm thử)
- - Four steps
 # II. [TDD cycle](TDD-Cycle)
 - Red
 - Green
