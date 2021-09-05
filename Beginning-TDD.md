@@ -53,6 +53,7 @@ XCTest expectations have two parts:
 # Dependency Injection & Mock
 - What is `test double`? Test double is an object which we use in place of a real object during a test.
 - Variants of test double:
+    - `Dummy`: are objects that are not being used in a test and only act as a placeholder. It usually does not contain any implementation.
     - `Fakes`: implementation that work similar to the real implementation (Contain business logic) but not access real object, or real data -> Ex: We have EmployeeManager: getEmployees() we read from UserDefault, from local JSON, when delegateEmployee(employee: Employee) called we remove this employee from list employees , after that if we call getEmployees will not contains employee has been removed
     - `Stubs`: is an object where its function will always return a set of predefined data. It is especially useful when we want to simulate certain condition that is extremely difficult to archive in real life, such as server errors or network connection errors.
     - `Mock`: Mock are used to verify behavior or values. That keeps track of which method called and value of method (Ex: Certain method of mock called or how many time method called, or input same expected or not)
