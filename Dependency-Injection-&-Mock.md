@@ -263,3 +263,172 @@ func testWarehouseSendEmail() {
 ## How to mock:
 1. Create a mock by subclassing of SUT object and overriding each of its methods.
 2. Make a dependency by protocol, this SUT depend on this, we can create a mock object by implementing it. 
+
+### Example:
+### Create a mock by subclass
+#### Example 1:
+``` swift
+class MockURLSession: URLSession {
+  var queue: DispatchQueue? = nil
+  
+  func givenDispatchQueue() {
+    queue = DispatchQueue(label: "com.tdd.MockSession")
+  }
+  override func dataTask(with url: URL, completionHandler: @escaping (Data?, URLResponse?, Error?) -> Void) -> URLSessionDataTask {
+    return MockURLSessionDataTask(completionHandler: completionHandler, url: url, queue: queue)
+  }
+}
+
+class MockURLSessionDataTask: URLSessionDataTask {
+  var completionHandler: ((Data?, URLResponse?, Error?) -> Void)
+  var url: URL
+  var callResume: Bool = false
+  var calledCancel: Bool = false
+  
+  init(completionHandler: @escaping (Data?, URLResponse?, Error?) -> Void, url: URL, queue: DispatchQueue?) {
+    if let queue = queue {
+      self.completionHandler = { data, response, error in
+        queue.async {
+          completionHandler(data, response, error)
+        }
+      }
+    } else {
+      self.completionHandler = completionHandler
+    }
+    self.url = url
+    super.init()
+  }
+  
+  override func resume() {
+    callResume = true
+  }
+  
+  override func cancel() {
+    calledCancel = true
+  }
+}
+```
+
+With MockURLSessionDataTask we can verify:
+- `url` is equal with expected
+- `resume()` called or not? `cancel()` called or not?
+- call `completionHandler` with Data or Error to verify behavior.
+
+#### Example 2
+Suppose we have a class `ListViewController` it will refreshData when `viewWillAppear`
+``` swift
+class ListViewController: UIViewController {
+  override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    onRefreshData()
+  }
+  
+  func onRefreshData() {  }
+}
+```
+How we can verify when willAppear `onRefreshData()` called
+=> We make a mock
+
+``` swift
+class MockListViewController: ListViewController {
+  var onRefreshDataCalled: Bool = false
+  
+  override func onRefreshData() {
+    onRefreshDataCalled = true
+    super.onRefreshData()
+  }
+}
+```
+Unit test
+``` swift
+func test_viewWillAppear_calls_refreshData() {
+    let sut = MockListViewController()
+    sut.viewWillAppear(true)
+    XCTAssertTrue(sut.onRefreshDataCalled)
+  }
+```
+
+### Create mock by protocol
+#### Example 1: My app have send email feature.
+``` swift
+protocol EmailService {
+    func sendEmail(to address: String)
+}
+
+class MockEmailService: EmailService {
+    var sendEmailCalled = false
+    var emailCounter = 0
+    var emailAddress = ""
+
+    func sendEmail(to address: String) {
+        sendEmailCalled = true
+        emailCounter += 1
+        emailAddress = address
+    }
+}
+```
+We can verify:
+- sendEmail(to:) is called.
+- Only 1 email is sent (sendEmail(to:) not being called multiple times).
+- The email’s recipient is the same with expected.
+
+#### Example 2: We have a feature search locations by string.
+``` swift
+struct Location {
+  var name: String
+  var latitude: Double
+  var longitude: Double
+}
+
+protocol LocationService {
+    func search(addressString: String, completionHandler: @escaping ([Location], Error?) -> Void)
+}
+```
+Real implement
+```swift
+import CoreLocation
+
+class Geocoder: LocationService {
+  
+  private lazy var geocoder = CLGeocoder()
+  
+  func search(addressString: String, completionHandler: @escaping ([Location], Error?) -> Void) {
+    geocoder.geocodeAddressString(addressString) { (placemarks, error) in
+      guard !addressString.isEmpty else {
+        completionHandler([], nil)
+        return
+      }
+      var locations: [Location] = []
+      if let error = error {
+        completionHandler(locations, error)
+      } else if let placemarks = placemarks {
+        locations = placemarks.compactMap({ (placemark) -> Location? in
+          guard let name = placemark.name else { return nil }
+          guard let location = placemark.location else { return nil }
+          return Location(name: name, latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
+        })
+      }
+      completionHandler(locations, nil)
+    }
+  }
+}
+```
+
+Mock 
+``` swift
+class MockLocationService: LocationService {
+  var receivedAddress: String = ""
+  var completion: (([Location], Error?) -> Void)?
+  var searchCallCount = 0
+  
+  func search(addressString: String, completionHandler: @escaping ([Location], Error?) -> Void) {
+    searchCallCount += 1
+    receivedAddress = addressString
+    completion = completionHandler
+  }
+}
+```
+We can verify:
+- `search(addressString:completionHandler:)` is called.
+- `search` method only call one time.
+- Use `completion` to return locations or error to check hehavior
