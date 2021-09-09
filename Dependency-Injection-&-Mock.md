@@ -258,3 +258,8 @@ func testWarehouseSendEmail() {
     XCTAssertEqual(mockEmailService.emailAddress, "manager@email.com")
 }
 ```
+
+
+## How to mock:
+1. Create a mock by subclassing of SUT object and overriding each of its methods.
+2. Make a dependency by protocol, this SUT depend on this, we can create a mock object by implementing it. 
