@@ -1,4 +1,4 @@
-# What is concurrency?
+# What is concurrency? (Đồng thời)
 Concurrency means executing multiple tasks at the same time but not necessarily simultaneously
 
 Xử lý concurrency (đồng thời) nghĩa là có khả năng giải quyết nhiều công việc một lúc (một khoảng thời gian), và những công việc đó không nhất thiết phải xảy ra tại cùng một thời điểm.
@@ -6,7 +6,7 @@ Xử lý concurrency (đồng thời) nghĩa là có khả năng giải quyết 
 VD: Có một thử thách yêu cầu bạn vừa ăn một chiếc bánh to vừa hát cả một bài hát.
 Thì trong một thời điểm bạn chỉ có thể làm một công việc là ăn hoặc hát, sau đó chuyển qua công việc kia, cho đến khi hoàn thành.
 
-# What is parallelism?
+# What is parallelism? (Song song)
 Parallelism means executing multiple tasks at the simultaneously
 
 Xử lý nhiều công việc tại cũng một thời điểm.
