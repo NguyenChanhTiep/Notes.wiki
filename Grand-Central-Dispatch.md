@@ -31,12 +31,65 @@ Higher-priority work has to be performed faster, likely taking more sytem resour
 **Kind of QoS:**
 
 Primary QoS classes:
-- .userInteractive: This represents tasks that must complete immediately in order to provide a nice user experience. 
+- `.userInteractive`: This represents tasks that must complete immediately in order to provide a nice user experience. 
 Những tính toán về UI, animations, hoặc bất cứ thứ phải hoàn thành ngay lập tức để mang lại trải nghiệm người tốt cho người dùng.
-- .userInitiated: Task must complete immediately, but can be done asynchronous, should take a few seconds or less to complete
+- `.userInitiated`: Task must complete immediately, but can be done asynchronous, should take a few seconds or less to complete
 - .utility: Tasks that would typically include a process indicator such as long-runnning computations, I/O, networking or continous data feeds. Tasks can take a few seconds to few minutes in this queue.
-- .background: It’s useful for work that takes significant time, such as minutes or hours. Example: synchronizing, and backups
+- `.background`: It’s useful for work that takes significant time, such as minutes or hours. Example: synchronizing, and backups
 
 Special QoS classes: (In most cases, you won’t be exposed to these classes, but there is still value in knowing they exist.)
-- .default: fall between .userInitiated and .utility. It's not intended to be used by developer to classify work
-- .unspecify: exists to support legacy APIs that may opt the thread out of a QoS.
+- `.default`: fall between .userInitiated and .utility. It's not intended to be used by developer to classify work
+- `.unspecify`: exists to support legacy APIs that may opt the thread out of a QoS.
+
+# Create a DispatchQueue
+* DispatchQueue.main: Is's a serial queue that's reponsible for your UI.
+* DispatchQueue.global(qos: .default): Create a concurrent queue with quality of sevice
+* DispatchQueue(label: String, qos: DispatchQoS, attributes: DispatchQueue.Attributes, autoreleaseFrequency: DispatchQueue.AutoreleaseFrequency, target: DispatchQueue?)
+    * label: Unique value for identification purposes
+    * qos: quality of service. Priority the work
+    * attributes: `.concurrency` executes task on concurrent. If omit it, this queue is serial 
+# Submit work to DispatchQueue
+### Submit block code to DispatchQueue
+``` swift
+DispatchQueue.main.async {
+    print("This is a example")
+}
+```
+### DispatchWorkItem
+
+DispatchWorkItem is a class that provides an actual object to hold the code you wish to submit to a queue.
+
+For example:
+``` swift
+DispatchQueue.main.async {
+    print("This is a example")
+}
+```
+Would work exactly like this piece of code:
+``` swift
+let queue = DispatchQueue.main
+let workItem = DispatchWorkItem {
+    print("This is a example")
+}
+queue.async(execute: workItem)
+```
+**DispatchWorkItem can be cancel**
+If you have a need to cancel the task beforce, or during, execution.
+You call `cancel()`, actions will performed:
+- If task has not yet started, it'll be removed. And `isCancelled` is true
+- If the task is currently executing, **won't stop task executing**, and set `isCancelled` is true
+**Poor man's dependencies**
+Notice when DispatchWorkItem completed, in explicitly specify queue
+``` swift
+let queue = DispatchQueue(label: "queue")
+let backgroundWorkItem = DispatchWorkItem {
+    print("Download data")
+}
+let updateUIWorkItem = DispatchWorkItem {
+    print("Update to UI")
+}
+backgroundWorkItem.notify(queue: DispatchQueue.main,
+                          execute: updateUIWorkItem)
+queue.async(execute: backgroundWorkItem)
+backgroundWorkItem.cancel()
+```
