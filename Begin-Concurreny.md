@@ -29,11 +29,9 @@ When running a task asynchronous, it'll start, but return execution to app immed
 
 Khi chạy asynchronous một công việc, thread gọi async sẽ không đợi đến khi công việc này hoàn thành, và nó sẽ tiếp tục thực thi dòng code tiếp theo.
 
-# Serial & Concurrency queues (in iOS)
-### Serial queue
-Serial queues only have a single thread and only allow a single task to be executed at any given time.
+# Asynchronous doesn’t mean concurrent
+- We can actual able to submit asynchronous task to either serial queues or a concurrent queue.
+- Being synchronous or asynchronous simply identifies whether or not the queue on which you’re running the task must wait for the task to complete before it can spawn the next task.
 
-Serial queues chỉ có một thread, và các công việc được thực hiện tuần tự, công việc này hoàn thành thì mới tới công việc khác.
-
-### Concurrency queue
-Concurrency queue, other handle, it able utilize as many threads as the system resource for.
+- Ta có thể submit chạy một async task trong một serial queue và ngược lại, việc sử dụng sync/async không liên quan tới công việc được chạy serial hay concurrent
+- Synchronous/Asynchronous nó chỉ xác định là có đợi công việc hoàn thì hay không để tiếp tục dòng code tiếp theo.
