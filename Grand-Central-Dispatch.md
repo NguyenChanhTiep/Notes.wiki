@@ -1,5 +1,5 @@
 # Threads & Queues
-### Threads
+## Threads
 Thread là gì?
 
 App is a process
@@ -8,7 +8,7 @@ A process have many threads.
 
 Thread: Nó là cách mà một tiến trình con (sub-process), thực thi các nhiệm vụ trên các tài nguyên của hệ thống.
 
-### Dispatch queues
+## Dispatch queues
 
 When you create a queue, the OS will potentially create and assign one or more threads to the queue.
 If existing threads are available, they can be reused. If not, then the OS will create them as necessary.
@@ -22,7 +22,7 @@ Nếu có một thread đang có sẵn thì nó sẽ được tái sử dụng, 
 To perform with UI, you must perform in main thread. So you can use DispatchQueue.main
 Another method, apple made it available is: DispatchQueue.global(qof: .default)
 
-### Quality of Service (QoS)
+## Quality of Service (QoS)
 With serial queues everything run serial, wherein each task must complete before next task is able to start. 
 
 But when using with a concurrent dispatch queue, you'll need to tell iOS how important the tasks are that get sent to the queue. 
