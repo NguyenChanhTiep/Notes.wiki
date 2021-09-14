@@ -1,3 +1,6 @@
+# What is serial (Tuần tự)
+Các công việc được thực thi một cách tuần tự, công việc này hoàn thành thì công việc khác mới được thực thi, và cứ thế.
+
 # What is concurrency? (Đồng thời)
 Concurrency means executing multiple tasks at the same time but not necessarily simultaneously
 
@@ -26,3 +29,11 @@ When running a task asynchronous, it'll start, but return execution to app immed
 
 Khi chạy asynchronous một công việc, thread gọi async sẽ không đợi đến khi công việc này hoàn thành, và nó sẽ tiếp tục thực thi dòng code tiếp theo.
 
+# Serial & Concurrency queues (in iOS)
+### Serial queue
+Serial queues only have a single thread and only allow a single task to be executed at any given time.
+
+Serial queues chỉ có một thread, và các công việc được thực hiện tuần tự, công việc này hoàn thành thì mới tới công việc khác.
+
+### Concurrency queue
+Concurrency queue, other handle, it able utilize as many threads as the system resource for.
