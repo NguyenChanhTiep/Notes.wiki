@@ -53,6 +53,10 @@ let semaphore = DispatchSemaphore(value: 1)
 ```
 `value`: number concurrent access can run 
 
+Method:
+- `wait()`: synchronous function, thread call `wait` will pause execution until the resource is available. If nothing has claimed ownership yet, you immediately get access.
+- `signal()`: signal task is completed
+
 Example: We download 13 song, but we only allow 3 song at a time. 
 ``` swift
 let queue = DispatchQueue(label: "com.gcd.myQueue", attributes: .concurrent)
