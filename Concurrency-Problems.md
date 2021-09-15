@@ -148,4 +148,191 @@ When using locks, it’s important to be careful to avoid a deadlock situation i
 let semaphore = DispatchSemaphore(value: 1)
 
 ## Deadlock
+Deadlocks happens when two threads are waiting for each other to release a shared resource, ending up blocked for infinity.
+
+### Deadlock with synchronous serial queue
+``` swift
+let serialQueue = DispatchQueue(label: "Serial queue")
+serialQueue.sync {
+    serialQueue.sync {
+        print("Inner block called")
+    }
+    print("Outer block called")
+}
+```
+This queue is a serial queue. when we call serialQueue.async in outer block this thread waiting inner block called,
+Now thread waiting inner block called, but inner block need this thread to execute the inner block. => Deadlock
+
+### Deadlock with NSLock
+``` swift
+let lockA = NSLock()
+let lockB = NSLock()
+
+override func viewDidLoad() {
+    makeDeadlockFromNSLock()
+}
+
+func makeDeadlockFromNSLock() {
+    let queue = DispatchQueue(label: "test.queue", attributes: .concurrent)
+    
+    queue.async {
+        self.lockA.lock()
+        self.functionA(thread: "A")
+        self.lockB.lock()
+        self.functionB(thread: "A")
+        self.lockA.unlock()
+        self.lockB.unlock()
+    }
+    
+    queue.async {
+        self.lockB.lock()
+        self.functionB(thread: "B")
+        self.lockA.lock()
+        self.functionA(thread: "B")
+        self.lockB.unlock()
+        self.lockA.unlock()
+    }
+}
+
+func functionA(thread: String) {
+    print("Me in functionA called from thread \(thread)")
+}
+
+func functionB(thread: String) {
+    print("Me in functionB called from thread \(thread)")
+}
+```
+Expected output from above code :
+```
+Me in functionA called from thread A
+Me in functionB called from thread A
+Me in functionA called from thread B
+Me in functionB called from thread B
+```
+Actual output (Maybe you must run many time to see it):
+```
+Me in functionA called from thread A
+Me in functionB called from thread B
+```
+
 ## Priority inversion
+priority inversion occurs when a queue with a lower quality of service is given higher system priority than a queue with a higher quality of service, or QoS
+
+``` swift
+enum Color: String {
+    case blue = "🔵"
+    case white = "⚪️"
+}
+
+func output(color: Color, times: Int) {
+    for _ in 1...times {
+        print(color.rawValue)
+    }
+}
+
+let starterQueue = DispatchQueue(label: "com.besher.starter", qos: .userInteractive)
+let utilityQueue = DispatchQueue(label: "com.besher.utility", qos: .utility)
+let backgroundQueue = DispatchQueue(label: "com.besher.background", qos: .background)
+let count = 10
+
+starterQueue.async {
+    backgroundQueue.async {
+        output(color: .white, times: count)
+    }
+    backgroundQueue.async {
+        output(color: .white, times: count)
+    }
+    utilityQueue.async {
+        output(color: .blue, times: count)
+    }
+    utilityQueue.async {
+        output(color: .blue, times: count)
+    }
+}
+```
+Output:
+```
+🔵
+🔵
+🔵
+🔵
+🔵
+🔵
+🔵
+🔵
+⚪️
+⚪️
+⚪️
+⚪️
+⚪️
+⚪️
+⚪️
+⚪️
+```
+It executes high-priority to low priority, perfect.
+
+But edit async -> sync
+```swift
+starterQueue.async {
+    backgroundQueue.sync {
+        output(color: .white, times: count)
+    }
+    backgroundQueue.sync {
+        output(color: .white, times: count)
+    }
+    utilityQueue.sync {
+        output(color: .blue, times: count)
+    }
+    utilityQueue.sync {
+        output(color: .blue, times: count)
+    }
+}
+```
+Output:
+```
+⚪️
+⚪️
+⚪️
+⚪️
+⚪️
+.
+.
+.
+🔵
+🔵
+🔵
+🔵
+```
+Tasks with low-priority is given system priority than a queue with a higher quality qos
+
+**Other case use DispatchSemaphore**
+
+``` swift
+let starterQueue = DispatchQueue(label: "com.besher.starter", qos: .userInteractive)
+let utilityQueue = DispatchQueue(label: "com.besher.utility", qos: .utility)
+let backgroundQueue = DispatchQueue(label: "com.besher.background", qos: .background)
+let semaphore = DispatchSemaphore(value: 0)
+let count = 4
+
+starterQueue.async {
+    backgroundQueue.async {
+        output(color: .white, times: count)
+        semaphore.signal()
+    }
+    semaphore.wait()
+    backgroundQueue.async {
+        output(color: .white, times: count)
+        semaphore.signal()
+    }
+    semaphore.wait()
+    utilityQueue.async {
+        output(color: .blue, times: count)
+        semaphore.signal()
+    }
+    semaphore.wait()
+    utilityQueue.async {
+        output(color: .blue, times: count)
+        semaphore.signal()
+    }
+}
+```
