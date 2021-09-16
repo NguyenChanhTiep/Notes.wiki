@@ -44,3 +44,53 @@ blockOperation.completionBlock = {
 ```
 
 ### When use BlockOperation instead of subclass Operation?
+Bạn chỉ đơn giản là muốn thực hiện một hoặc vài công việc gì đó, nhưng bạn không muốn tạo thêm một Subclass Operation. 
+
+Và cũng không cần thực hiện hành động gì khi cancel.
+
+VD: Tổng 2 số, thực hiện vài tình toán...
+
+VD: Sum from 1 to 10000000, calculation sum after update to UI (Sum from 1 to 10000000 maybe it make 5 or 6)
+``` swift
+var label: UILabel!
+var indicator: UIActivityIndicatorView!
+
+override func viewDidLoad() {
+    super.viewDidLoad()
+    self.view.backgroundColor = .white
+    makeResultLabelUI()
+    makeIndicatorUI()
+    makeBlockOperationToCalculation()
+}
+
+func makeIndicatorUI() {
+    indicator = UIActivityIndicatorView(frame: view.frame)
+    view.addSubview(indicator)
+}
+
+func makeResultLabelUI() {
+    label = UILabel(frame: view.frame)
+    label.textAlignment = .center
+    label.textColor = .black
+    label.isHidden = true
+    view.addSubview(label)
+}
+
+func makeBlockOperationToCalculation() {
+    indicator.startAnimating()
+    label.isHidden = true
+    let queue = OperationQueue()
+    var result = 0
+    let calculationBlockOperation = BlockOperation {
+        for i in 1...10_000_000 {
+            result += i
+        }
+        OperationQueue.main.addOperation {
+            self.indicator.stopAnimating()
+            self.label.text = "\(result)"
+            self.label.isHidden = false
+        }
+    }
+    queue.addOperation(calculationBlockOperation)
+}
+```
