@@ -96,3 +96,53 @@ func makeBlockOperationToCalculation() {
     queue.addOperation(calculationBlockOperation)
 }
 ```
+
+## Subclassing operation
+The BlockOperation class is great for simple tasks but if performing more complex work, or for reusable components, you'll want to subclass Operation youself. 
+
+Example: sum of range
+``` swift 
+class SumRangeOperation: Operation {
+    let range: Range<Int>
+    var result: Int?
+    
+    init(range: Range<Int>) {
+        self.range = range
+    }
+    
+    override func main() {
+        var result = 0
+        for index in range.lowerBound...range.upperBound {
+            result += index
+        }
+        self.result = result
+    }
+}
+
+let sumRangeOperation = SumRangeOperation(range: 1..<10_000_000)
+sumRangeOperation.completionBlock = {
+    if let result = sumRangeOperation.result {
+        print("Result: \(result)")
+    }
+}
+sumRangeOperation.start()
+```
+
+### Some Operation method:
+- `start()` method, default this method performs several checks to ensure that the operation can actually run. and call `main` method
+    - If state already cancelled or finished, this method simple return without call `main()`
+    - If the operation currently executing or not ready to execute, it'll throw NSInvalidArgumentException
+- `main()` method we defined our task
+- `cancel()` method we defined what we do when `cancel()` called
+
+## Operation Queues
+OperationQueue regulates execution and manager the scheduling of operations
+#### Add work to OperationQueue in three sperate ways
+- Pass an Operation `operationQueue.addOperation(op: Operation)`
+- Pass a closure `operationQueue.addOperation(block: () -> Void)`
+- Pass an array of Operations `operationQueue.addOperations([Operation], waitUntilFinished: Bool)`
+### Waiting for completion
+- `waitUntilAllOperationsAreFinished` method: Call it blocks the current thread, you must **never** call on the main UI thread
+- `operationQueue.addOperations([Operation], waitUntilFinished: Bool)` waiting special list operations finished
+### Quality of service
+- set `qualityOfService`, default: .background, but it might overridden by QoS you set on individual operations.
