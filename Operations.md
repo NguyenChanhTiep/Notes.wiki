@@ -44,6 +44,8 @@ blockOperation.completionBlock = {
 ```
 
 ### When use BlockOperation instead of subclass Operation?
+Bạn muốn làm việc với high-level API (Apple khuyến khích lập trình viên sử dụng high-level API)
+
 Bạn chỉ đơn giản là muốn thực hiện một hoặc vài công việc gì đó, nhưng bạn không muốn tạo thêm một Subclass Operation. 
 
 Và cũng không cần thực hiện hành động gì khi cancel.
