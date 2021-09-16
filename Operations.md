@@ -42,3 +42,5 @@ blockOperation.completionBlock = {
   print("Thank you for your patronage!")
 }
 ```
+
+### When use BlockOperation instead of subclass Operation?
