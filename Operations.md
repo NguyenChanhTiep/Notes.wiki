@@ -300,3 +300,13 @@ Make one operation dependent on another provides two specific benefits:
 - `addDependency(op: Operation)` add a dependency
 - `removeDependency(op: Operation)` remove a dependency
 - `dependencies` properties:Pass data between operations, in `main()` we can use `dependencies` to read data
+
+## When to use GCD vs NSOperation
+- Use GCD is very easy to use - if you want to do something in background, all you need to do is write the code and dispatch it on a background queue. 
+
+- Use Operation when you want more control:
+    - Control On Operation: we can cancel, pause, resume operations
+    - Dependencies: Operations can run by specify order
+    - State of Operation: Monitor state of operation (ready, executing, cancelled, finished)
+
+Implement Operation more complex
