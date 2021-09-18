@@ -293,3 +293,10 @@ class FileUploadOperation: AsyncOperation {
 ```
 
 ## Operation Dependencies
+Make one operation dependent on another provides two specific benefits:
+1. Ensures that the dependent operation does not begin before the prerequisite operation has completed.
+2. Provides a clean way to pass data from the first operation to the second operation automatically.
+
+- `addDependency(op: Operation)` add a dependency
+- `removeDependency(op: Operation)` remove a dependency
+- `dependencies` properties:Pass data between operations, in `main()` we can use `dependencies` to read data
