@@ -146,3 +146,150 @@ OperationQueue regulates execution and manager the scheduling of operations
 - `operationQueue.addOperations([Operation], waitUntilFinished: Bool)` waiting special list operations finished
 ### Quality of service
 - set `qualityOfService`, default: .background, but it might overridden by QoS you set on individual operations.
+
+``` swift
+class FlagOperation: Operation {
+    let flag: String
+    
+    init(flag: String) {
+        self.flag = flag
+    }
+    
+    override func main() {
+        print("QoS \(flag) main() called()")
+    }
+}
+
+let operationQueue = OperationQueue()
+operationQueue.qualityOfService = .background
+let block = FlagOperation(flag: "1")
+block.qualityOfService = .background
+let block2 = FlagOperation(flag: "2")
+block2.qualityOfService = .utility
+let block3 = FlagOperation(flag: "3")
+block3.qualityOfService = .userInitiated
+let block4 = FlagOperation(flag: "4")
+block4.qualityOfService = .userInteractive
+operationQueue.addOperations([block, block2, block3, block4], waitUntilFinished: false)
+```
+```
+Output:
+QoS 4 main() called()
+QoS 3 main() called()
+QoS 2 main() called()
+QoS 1 main() called()
+```
+### Pause the queue
+Setting the `isSuspended` = `true` to pause. 
+
+Operation running will continue to run, but newly added operations waiting until `isSuppended` back to `false`
+
+### Maximum number of operations
+Sometimes you'll want to limit the number of operations which are running at a single time.
+
+Set `maxConcurrentOperationCount`.
+
+If you set `maxConcurrentOperationCount = 1`, then you've created a serial queue.
+
+### Underlying DispatchQueue
+You can set specify DispatchQueue as the `underlyingQueue`
+
+Note:
+- When you set `underlyingQueue`, quality of service of underlyingQueue will override quality of service of OperationQueue.
+- Careful when use main queue as the underlying queue, you can use OperationQueue.main 
+
+## Asynchronous Operations
+If you are creating a asynchronous operation, you need to override the following methods and properties at a minimum:
+- `start()`
+    - **Must not call super.start()** at any time when overring start
+    - Provide same behavior that the default `start()` method providers, wich include starting the task and generating the appropriate KOV notifications. Call `main()` to start the task, KOV `isExecuting` properties
+    - Should also check to see if operation itself was cancelled before actual starting the task.
+- `isAsynchronous` = true to operation can run asynchronous
+- `isExecuting` you must change isExecuting properties and generate KOV notifications when the execution state of operation changes.
+- `isFinished` when task finished, or after cancalled, you must set isFinished to true, and generate KOV for isFinished
+
+``` swift
+enum OperationState: String {
+    case ready, executing, finished
+    
+    var keyPath: String {
+        return "is\(rawValue.capitalized)"
+    }
+}
+
+class AsyncOperation: Operation {
+    
+    private let stateQueue = DispatchQueue(label: "Async Operation State Queue", attributes: .concurrent)
+    private var _state: OperationState = .ready
+    
+    var state: OperationState {
+        get {
+            stateQueue.sync {
+                return _state
+            }
+        }
+        set {
+            let oldValue = state
+            self.willChangeValue(forKey: state.keyPath)
+            self.willChangeValue(forKey: newValue.keyPath)
+            stateQueue.sync(flags: .barrier) {
+                self._state = newValue
+            }
+            self.didChangeValue(forKey: state.keyPath)
+            self.didChangeValue(forKey: oldValue.keyPath)
+        }
+    }
+    
+    override var isReady: Bool {
+      return super.isReady && state == .ready
+    }
+
+    override var isExecuting: Bool {
+      return state == .executing
+    }
+
+    override var isFinished: Bool {
+      return state == .finished
+    }
+
+    override var isAsynchronous: Bool {
+        return true
+    }
+    
+    override func start() {
+        guard !isCancelled else {
+            state = .finished
+            return
+        }
+        state = .executing
+        main()
+    }
+}
+
+class FileUploadOperation: AsyncOperation {
+    private let fileURL: URL
+    private let targetUploadURL: URL
+    private var uploadTask: URLSessionTask?
+    
+    init(fileURL: URL, targetUploadURL: URL) {
+        self.fileURL = fileURL
+        self.targetUploadURL = targetUploadURL
+    }
+    
+    override func main() {
+        uploadTask = URLSession.shared.uploadTask(with: URLRequest(url: targetUploadURL), fromFile: fileURL) { (data, response, error) in
+            // Handle the response
+            // ...
+            // Call finish
+            self.state = .finished
+        }
+    }
+    
+    override func cancel() {
+        uploadTask?.cancel()
+        super.cancel()
+    }
+}
+```
+
+## Operation Dependencies
