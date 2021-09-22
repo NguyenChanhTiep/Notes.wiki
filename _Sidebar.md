@@ -28,3 +28,28 @@
 
 ***
 # Concurrency
+
+# I. [Begin Concurreny](Begin-Concurreny)
+ - What is serial (Tuần tự)
+ - What is concurrency? (Đồng thời)
+ - What is parallelism? (Song song)
+ - Synchronous & Asynchronous (Đồng bộ và bất đồng bộ)
+ - Asynchronous doesn’t mean concurrent
+## II. [Threads & Queues In Grand Central Dispatch](Threads-&-Queues-In-Grand-Central-Dispatch)
+ - Threads & Queues
+ - Create a DispatchQueue
+ - Submit work to DispatchQueue
+## III. [DispatchGroup & DispatchSemaphores](DispatchGroup-&-DispatchSemaphores)
+## IV. [Concurrency Problems](Concurrency-Problems)
+ - Race conditions
+ - Deadlock
+ - Priority inversion
+## V. [Operations](Operations)
+ - Operation states (read-only)
+ - Run a Operation
+ - BlockOperation
+ - Subclassing operation
+ - Operation Queues
+ - Asynchronous Operations
+ - Operation Dependencies
+ - When to use GCD vs NSOperation
